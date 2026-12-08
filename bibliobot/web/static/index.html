@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>BiblioBot</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2b2520">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BiblioBot">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header id="entete">
+  <h1>BiblioBot</h1>
+  <span id="etat" class="etat">…</span>
+</header>
+
+<main>
+  <!-- ---------------------------------------------------------- SCANNER -->
+  <section id="vue-scanner" class="vue active">
+    <div class="carte">
+      <label class="champ">
+        <span>Meuble</span>
+        <input id="meuble" list="liste-meubles" placeholder="Salon, Bureau, Chambre…"
+               autocomplete="off" enterkeyhint="next">
+        <datalist id="liste-meubles"></datalist>
+      </label>
+      <label class="champ">
+        <span>Étagère</span>
+        <input id="etagere" list="liste-etageres" placeholder="Étagère 1, Rangée du haut…"
+               autocomplete="off" enterkeyhint="done">
+        <datalist id="liste-etageres"></datalist>
+      </label>
+      <p class="aide">Nomme l'étagère avant de filmer : chaque livre détecté
+        héritera de cet emplacement.</p>
+    </div>
+
+    <button class="bouton primaire" id="btn-scanner" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm14 4.5 4-2.5v8l-4-2.5z"/></svg>
+      <span>Scanner l'étagère</span>
+    </button>
+
+    <label class="bouton secondaire" id="btn-photos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 11 4-5 3 4 2-2 4 3z"/></svg>
+      <span>Photos</span>
+      <input type="file" accept="image/*" multiple id="input-photos" hidden>
+    </label>
+
+    <p class="conseil" id="conseil-scan">Téléphone <b>vertical</b>, à 25-35 cm des
+      livres, une seule rangée dans le cadre. Balaie <b>lentement</b> de gauche à
+      droite : l'app garde seule les images nettes.</p>
+
+    <p class="conseil petit">
+      <label class="lien">Importer une vidéo déjà filmée
+        <input type="file" accept="video/*" id="input-video" hidden></label><br>
+      Choisis-la via <b>Fichiers</b>, pas via Photos : iOS réduirait sa qualité.
+    </p>
+
+    <p class="alerte" id="alerte-lecteur" hidden></p>
+
+    <div id="progression" class="carte" hidden>
+      <div class="ligne-progress">
+        <strong id="progress-titre">Envoi…</strong>
+        <span id="progress-pct">0 %</span>
+      </div>
+      <div class="barre"><div id="barre-remplissage"></div></div>
+      <p class="aide" id="progress-message"></p>
+    </div>
+
+    <div id="resultat" hidden></div>
+  </section>
+
+  <!-- --------------------------------------------------------- RECHERCHE -->
+  <section id="vue-recherche" class="vue">
+    <div class="carte">
+      <label class="champ">
+        <span>Chercher un livre</span>
+        <input id="recherche" type="search" placeholder="Berserk, Vinland, Miura…"
+               autocomplete="off" enterkeyhint="search">
+      </label>
+    </div>
+    <div id="resultats-recherche"></div>
+  </section>
+
+  <!-- --------------------------------------------------------- CATALOGUE -->
+  <section id="vue-catalogue" class="vue">
+    <div class="stats" id="stats"></div>
+    <div id="liste-etageres-detail"></div>
+    <a class="bouton secondaire" href="/api/export" download>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4M4 17v3h16v-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>Télécharger l'Excel</span>
+    </a>
+    <div id="top-series"></div>
+  </section>
+</main>
+
+<nav id="onglets">
+  <button data-vue="scanner" class="actif">
+    <svg viewBox="0 0 24 24"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm14 4.5 4-2.5v8l-4-2.5z"/></svg>
+    <span>Scanner</span>
+  </button>
+  <button data-vue="recherche">
+    <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm11 17-5.6-5.6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    <span>Chercher</span>
+  </button>
+  <button data-vue="catalogue">
+    <svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zm6 0h3v16h-3zm5 1 4 15 3-1-4-15z"/></svg>
+    <span>Catalogue</span>
+  </button>
+</nav>
+
+<!-- Scanner integre : la camera est lue directement dans la page, en pleine
+     resolution, sans passer par la recompression video d'iOS. -->
+<div id="scanner" class="scanner" hidden>
+  <video id="camera" playsinline muted autoplay></video>
+  <div class="scanner-haut">
+    <span id="scan-resolution">…</span>
+    <span id="scan-compte">0 image</span>
+  </div>
+  <div class="scanner-guide" id="scan-guide">Balaie lentement →</div>
+  <div class="scanner-nettete"><div id="scan-jauge"></div></div>
+  <div class="scanner-bas">
+    <button type="button" id="scan-annuler" class="scan-btn">Annuler</button>
+    <button type="button" id="scan-terminer" class="scan-btn principal" disabled>Terminer</button>
+  </div>
+</div>
+
+<div id="visionneuse" class="visionneuse" hidden>
+  <button id="fermer-visionneuse" aria-label="Fermer">✕</button>
+  <div class="visionneuse-contenu">
+    <img id="visionneuse-image" alt="">
+    <div id="visionneuse-legende"></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

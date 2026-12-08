@@ -1,0 +1,4 @@
+# --- Optionnel : n'installe que ce dont tu as besoin ---
+pyzbar>=0.1.9         # lecture des codes-barres EAN-13 / ISBN
+pillow-heif>=0.16     # photos .HEIC (iPhone)
+pytesseract>=0.3.10   # moteur OCR de repli (necessite aussi Tesseract installe sur le systeme)
